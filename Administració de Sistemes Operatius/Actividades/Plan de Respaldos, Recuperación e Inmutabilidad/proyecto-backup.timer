@@ -1,0 +1,11 @@
+[Unit]
+Description=Ejecuta proyecto-backup.service cada día a las 02:00
+
+[Timer]
+OnCalendar=*-*-* 02:00:00
+# Si el equipo estaba apagado a las 02:00, lanza la tarea al arrancar
+Persistent=true
+Unit=proyecto-backup.service
+
+[Install]
+WantedBy=timers.target
