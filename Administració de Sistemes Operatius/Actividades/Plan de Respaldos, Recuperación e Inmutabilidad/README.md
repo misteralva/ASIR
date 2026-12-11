@@ -152,9 +152,9 @@ SQL
 ## 4. El NAS (`nas-backup`)
 
 ```bash
-adduser backup                      # usuario dedicado; pon una contraseña temporal
+adduser resticbak                      # usuario dedicado (NO uses "backup": en Debian ya existe como cuenta del sistema); pon una contraseña temporal
 mkdir -p /srv/backups/restic-web
-chown -R backup:backup /srv/backups
+chown -R resticbak:resticbak /srv/backups
 chmod 700 /srv/backups
 ```
 
@@ -169,19 +169,19 @@ ssh-keygen -t ed25519 -f /root/.ssh/id_ed25519_backup -N "" -C "srv-web-backup"
 cat >> /root/.ssh/config <<'EOF'
 Host nas
     HostName 192.168.56.20
-    User backup
+    User resticbak
     IdentityFile /root/.ssh/id_ed25519_backup
     IdentitiesOnly yes
 EOF
 chmod 600 /root/.ssh/config
 
-ssh-copy-id -i /root/.ssh/id_ed25519_backup.pub backup@192.168.56.20
+ssh-copy-id -i /root/.ssh/id_ed25519_backup.pub resticbak@192.168.56.20
 ssh nas hostname      # acepta la huella la primera vez; debe responder "nas-backup"
 ```
 
 ### 4.2 Endurecimiento (hazlo cuando todo funcione)
 
-En **`nas-backup`**, edita `/home/backup/.ssh/authorized_keys` y antepón a la clave:
+En **`nas-backup`**, edita `/home/resticbak/.ssh/authorized_keys` y antepón a la clave:
 
 ```
 command="internal-sftp",restrict ssh-ed25519 AAAA...
@@ -190,7 +190,7 @@ command="internal-sftp",restrict ssh-ed25519 AAAA...
 - `command="internal-sftp"`: esa clave **solo** puede usar SFTP, no abrir una shell.
 - `restrict`: desactiva reenvío de puertos, X11, agente y TTY.
 
-Después bloquea la contraseña: `passwd -l backup`. A partir de aquí `ssh nas hostname` ya no funciona (es lo esperado); prueba con `sftp nas`.
+Después bloquea la contraseña: `passwd -l resticbak`. A partir de aquí `ssh nas hostname` ya no funciona (es lo esperado); prueba con `sftp nas`.
 
 ---
 
@@ -430,21 +430,3 @@ umount /mnt/offsite     # y desconectar el disco desde VirtualBox
 - La cabecera es material sensible (con la passphrase permite abrir el volumen): tratar el medio offline como una caja fuerte.
 
 ---
-
-## 12. Checklist de evidencias
-
-- [ ] 📸 VMs creadas en VirtualBox
-- [ ] 📸 `restic backup` inicial y segunda copia (diferencia en *Added to the repository*)
-- [ ] 📸 `restic snapshots` del repo local, NAS y offsite
-- [ ] 📸 `systemctl list-timers proyecto-backup.timer`
-- [ ] 📸 `journalctl -u proyecto-backup.service` con ejecución correcta
-- [ ] 📸 Simulación del desastre + restauración en `/tmp/restore_test/` + datos recuperados
-- [ ] 📸 `restic check --read-data` sin errores
-- [ ] 📸 (Extra) `luksHeaderBackup` hacia el disco offsite
-
-## 13. Mejoras futuras
-
-- Repo NAS *append-only* con `rest-server` para inmutabilidad real en red.
-- Aviso de fallo (exit status ≠ 0) hacia Zabbix (*trapper*) o correo.
-- Passphrases distintas por repositorio y prueba de restauración automatizada periódica.
-- Destino cloud S3/Backblaze como copia offsite real.
