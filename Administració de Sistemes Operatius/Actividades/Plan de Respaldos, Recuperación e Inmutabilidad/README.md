@@ -176,7 +176,7 @@ EOF
 chmod 600 /root/.ssh/config
 
 ssh-copy-id -i /root/.ssh/id_ed25519_backup.pub resticbak@192.168.56.20
-ssh nas hostname      # acepta la huella la primera vez; debe responder "debian"
+ssh nas hostname      # acepta la huella la primera vez; debe responder "nas-backup"
 ```
 
 ### 4.2 Endurecimiento
