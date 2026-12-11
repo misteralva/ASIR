@@ -179,7 +179,7 @@ ssh-copy-id -i /root/.ssh/id_ed25519_backup.pub resticbak@192.168.56.20
 ssh nas hostname      # acepta la huella la primera vez; debe responder "debian"
 ```
 
-### 4.2 Endurecimiento (hazlo cuando todo funcione)
+### 4.2 Endurecimiento
 
 En **`nas-backup`**, edita `/home/resticbak/.ssh/authorized_keys` y antepón a la clave:
 
