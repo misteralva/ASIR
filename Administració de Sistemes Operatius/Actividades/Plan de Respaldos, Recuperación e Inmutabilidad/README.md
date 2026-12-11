@@ -2,9 +2,6 @@
 
 Servidor web **Nginx + MariaDB** sobre Debian 13 en VirtualBox. Backups cifrados (AES-256) y deduplicados con **Restic**, automatizados con **systemd timers**, con retención 7d/4s/6m y prueba de recuperación ante desastres.
 
-> 📸 = captura que hay que hacer para la sección de evidencias.
-> Todos los comandos se ejecutan como **root** salvo que se indique lo contrario.
-
 ---
 
 ## 0. Arquitectura
