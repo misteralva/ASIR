@@ -1,0 +1,11 @@
+[Unit]
+Description=Backup cifrado 3-2-1 de srv-web (restic)
+Wants=network-online.target
+After=network-online.target mariadb.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/proyecto-backup.sh
+# Que el backup no compita con la web por CPU y disco
+Nice=10
+IOSchedulingClass=idle
