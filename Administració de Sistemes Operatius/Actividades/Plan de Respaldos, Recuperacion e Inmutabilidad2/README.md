@@ -1,36 +1,5 @@
 # Plan de Respaldos, Recuperación e Inmutabilidad
 
-### Política de backups 3-2-1 con Restic — Memoria técnica
-
-**Escenario:** servidor web **Nginx + MariaDB** sobre Debian 13 en VirtualBox.
-**Objetivo:** diseñar, implementar y automatizar una política de copias de seguridad profesional: cifrada, deduplicada, automatizada, con retención y verificada con una prueba real de recuperación.
-
-> Las capturas reales del laboratorio están en la carpeta [`img/`](img/) y se muestran en cada apartado bajo **Evidencia**.
-> Salvo que se indique lo contrario, **todos los comandos se ejecutan como `root`** (se entra con `su -`).
-> Cada bloque de comandos va seguido de una explicación de **qué hace cada parte y para qué sirve**.
-
----
-
-## Índice
-
-0. [Conceptos clave](#0-conceptos-clave)
-1. [Arquitectura y diseño 3-2-1](#1-arquitectura-y-diseño-3-2-1)
-2. [Laboratorio en VirtualBox](#2-laboratorio-en-virtualbox)
-3. [Servicios en srv-web](#3-servicios-en-srv-web-los-datos-a-proteger)
-4. [El NAS (nas-backup) y acceso SSH](#4-el-nas-nas-backup-y-acceso-ssh)
-5. [Repositorios Restic cifrados](#5-repositorios-restic-cifrados)
-6. [Primera copia e incrementales](#6-primera-copia-completa-y-copias-incrementales)
-7. [El script de backup](#7-el-script-de-backup-explicado)
-8. [Automatización con systemd](#8-automatización-con-systemd-timers)
-9. [Copia offsite](#9-la-tercera-copia-offsite-air-gapped)
-10. [Prueba de recuperación ante desastres](#10-prueba-de-recuperación-ante-desastres)
-11. [Extra: cabecera LUKS2](#11-extra-copia-de-la-cabecera-luks2)
-12. [Checklist de evidencias](#12-checklist-de-evidencias)
-13. [Incidencias encontradas](#13-incidencias-encontradas-y-solución)
-14. [Mejoras futuras](#14-mejoras-futuras)
-
----
-
 ## 0. Conceptos clave
 
 | Concepto | Qué significa | Por qué importa en esta práctica |
@@ -752,21 +721,7 @@ umount /mnt/offsite
 
 ---
 
-## 12. Checklist de evidencias
-
-- [x] Primera copia completa y segunda incremental (`img/01`, `img/02`)
-- [x] `restic snapshots` y `restic diff` (`img/03`)
-- [x] Script instalado y ejecutado; retención y `restic check` (`img/04`, `img/05`)
-- [x] Réplica al NAS y comportamiento ante el disco offsite ausente (`img/06`)
-- [x] `systemctl list-timers` con la próxima ejecución (`img/07`)
-- [x] `journalctl` y `systemctl status` del servicio (`img/08`, `img/09`)
-- [ ] Prueba de restauración en `/tmp/restore_test/` con datos recuperados
-- [ ] `restic check --read-data` sin errores
-- [ ] Capturas de las VMs, del disco offsite y (extra) de la cabecera LUKS
-
----
-
-## 13. Incidencias encontradas y solución
+## 12. Incidencias encontradas y solución
 
 | Problema | Causa | Solución |
 |---|---|---|
@@ -779,12 +734,3 @@ umount /mnt/offsite
 | `wrong password or no key found` en el primer backup | No estaba exportada `RESTIC_PASSWORD_FILE` en esa sesión y Restic pidió la passphrase por teclado | Ejecutar `export RESTIC_PASSWORD_FILE=/etc/restic.key` (el script ya la define internamente) |
 | Tras el backup desaparece uno de los dos snapshots | `--keep-daily 7` conserva un snapshot por día; los dos eran del mismo día | Comportamiento esperado de la retención; con ejecuciones diarias se acumulan 7 diarios |
 | `ssh nas hostname` responde *"This service allows sftp connections only"* | La clave está restringida a SFTP (endurecimiento) | Es correcto; probar con `sftp nas` |
-
----
-
-## 14. Mejoras futuras
-
-- Repo NAS *append-only* con `rest-server` para inmutabilidad real en red.
-- Alertas ante fallo (código de salida ≠ 0) hacia Zabbix (*trapper*) o correo.
-- Passphrases distintas por repositorio y prueba de restauración automatizada periódica.
-- Destino cloud S3/Backblaze como copia offsite real.
